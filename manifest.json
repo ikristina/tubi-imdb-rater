@@ -1,0 +1,31 @@
+{
+    "manifest_version": 3,
+    "name": "Tubi IMDb Rater",
+    "version": "1.0",
+    "description": "Displays IMDb ratings on Tubi TV titles.",
+    "permissions": [
+        "scripting",
+        "activeTab"
+    ],
+    "host_permissions": [
+        "https://tubitv.com/*",
+        "https://www.omdbapi.com/*"
+    ],
+    "background": {
+        "service_worker": "background.js",
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "https://tubitv.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "css": [
+                "styles.css"
+            ]
+        }
+    ]
+}
