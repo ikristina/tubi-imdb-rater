@@ -10,6 +10,8 @@ A Chrome extension that displays IMDb ratings on Tubi TV title pages.
 
 ## Installation
 
+### Chrome
+
 1.  **Clone the Repository**:
     ```bash
     git clone <repository-url>
@@ -19,6 +21,13 @@ A Chrome extension that displays IMDb ratings on Tubi TV title pages.
     - Enable **Developer mode** in the top right corner.
     - Click **Load unpacked**.
     - Select the directory where you cloned/downloaded this project.
+
+### Firefox
+
+1.  Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
+2.  Click **Load Temporary Add-on...**.
+3.  Select the `manifest.json` file from the project directory.
+4.  The extension is now active. Note that temporary add-ons are removed when you restart Firefox.
 
 ## Usage
 

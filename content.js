@@ -23,7 +23,7 @@ function processDetailPage() {
         }
     }
 
-    // Strategy 2: Fallback to H1 (Movies or if Regex fails)
+    // Strategy 2: Fallback to existing H1 logic (Movies or if Regex fails)
     if (!movieTitle) {
         const titleElement = document.querySelector("h1.c1jX9") || document.querySelector("h1");
         if (titleElement) {
@@ -36,17 +36,33 @@ function processDetailPage() {
         return;
     }
 
-    // Check Cache
+    // Attempt to extract Release Year
+    // Look for 4 digits in the metadata line (e.g., "2015 · ...")
+    // CRITICAL: Only use year for Movies. TV Shows often display episode years (e.g. 2025)
+    // which don't match the Series start year (e.g. 2024), causing OMDb to fail.
+    let releaseYear = null;
+    if (!isTvShow) {
+        const metaContainer = document.querySelector(".web-attributes");
+        if (metaContainer) {
+            const yearMatch = metaContainer.innerText.match(/\b(19|20)\d{2}\b/);
+            if (yearMatch) {
+                releaseYear = yearMatch[0];
+                console.log("Tubi IMDb Rater: Detected Year:", releaseYear);
+            }
+        }
+    }
+
+    // Check Cache (Include Year in key if possible, but title is usually unique enough for session cache)
     if (stateCache.title === movieTitle && stateCache.rating) {
         console.log("Tubi IMDb Rater: Restoring cached rating for", movieTitle);
         createBadge(stateCache.rating, stateCache.imdbID);
         return;
     }
 
-    console.log("Tubi IMDb Rater: Fetching rating for:", movieTitle);
+    console.log("Tubi IMDb Rater: Fetching rating for:", movieTitle, "Year:", releaseYear);
 
     // Fetch the rating
-    chrome.runtime.sendMessage({ action: "fetchRating", title: movieTitle }, (response) => {
+    chrome.runtime.sendMessage({ action: "fetchRating", title: movieTitle, year: releaseYear }, (response) => {
         if (chrome.runtime.lastError) {
             console.error("Tubi IMDb Rater: Error:", chrome.runtime.lastError);
             return;
