@@ -28,11 +28,9 @@ A Chrome extension that displays IMDb ratings on Tubi TV title pages.
 
 1.  Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
 2.  Click **Load Temporary Add-on...**.
-3.  Navigate to the `firefox/` folder inside the project.
+3.  Navigate to the project directory.
 4.  Select `manifest.json`.
 5.  The extension is now active.
-Also, you will need to reload the extension every time you make changes to the source files.
-
 
 ## Usage
 
@@ -54,24 +52,9 @@ The extension uses the OMDb API to fetch ratings. You must provide your own API 
 > [!IMPORTANT]
 > `config.js` is ignored by git to keep your API key secure. Do not commit this file.
 
-## Development
-
-### Syncing with Firefox
-The `firefox/` folder contains copies of the source files (symlinks are blocked by Firefox).
-When you edit code in the root directory, run the sync script to update the Firefox extension:
-
-```bash
-./sync-firefox.sh
-```
-
-Unfortunately, Firefox does not support symlinks, so you will need to run the sync script every time you make changes to the source files.
-
-
 ## Files
 
-- **`manifest.json`**: Chrome configuration (Root folder).
-- **`firefox/manifest.json`**: Firefox configuration.
-- `content.js`, `background.js`: Shared code (Symlinked in `firefox/`).
-
-- `background.js`: Service worker/background script that handles API requests to OMDb.
-- `styles.css`: Styles for the rating badge.
+- **`manifest.json`**: Extension configuration (Cross-browser).
+- **`background.js`**: Service worker/background script that handles API requests to OMDb.
+- **`content.js`**: Script that injects ratings into the page.
+- **`styles.css`**: Styles for the rating badge.
