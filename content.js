@@ -5,6 +5,8 @@ let stateCache = {
     imdbID: null
 };
 
+
+
 function processDetailPage() {
     // 1. If badge exists, we are good.
     if (document.querySelector(".imdb-badge-detail")) {
