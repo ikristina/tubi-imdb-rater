@@ -1,5 +1,7 @@
 import { API_KEY } from './config.js';
 
+
+
 // Manual aliases for known discrepancies
 const TITLE_ALIASES = {
     "Haunting at the Beacon": "The Beacon"
