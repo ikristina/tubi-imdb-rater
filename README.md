@@ -2,8 +2,6 @@
 
 A Chrome extension that displays IMDb ratings on Tubi TV title pages.
 
-![Tubi IMDb Rater Screenshot](screenshot.png)
-
 ## Features
 
 - **Automatic Rating Fetch**: Retrieves IMDb ratings using the OMDb API.
