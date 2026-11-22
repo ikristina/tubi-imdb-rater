@@ -24,14 +24,6 @@ A Chrome extension that displays IMDb ratings on Tubi TV title pages.
     - Click **Load unpacked**.
     - Select the directory where you cloned/downloaded this project.
 
-### Firefox
-
-1.  Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
-2.  Click **Load Temporary Add-on...**.
-3.  Navigate to the project directory.
-4.  Select `manifest.json`.
-5.  The extension is now active.
-
 ## Usage
 
 1.  Navigate to any movie detail page on [Tubi TV](https://tubitv.com).
