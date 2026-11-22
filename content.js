@@ -7,6 +7,22 @@ let stateCache = {
 
 
 
+// Tubi uses hashed class names, so locate the main title's metadata row structurally:
+// start at the (visually hidden) <h1>, walk up until a container holds a standalone
+// year span ("2009"), and return that span's parent (the "Genre · 2009 · 1 hr 41 min" row).
+// This avoids matching the "You May Also Like" list, which reuses .web-attributes.
+function findMainMeta() {
+    const h1 = document.querySelector("h1");
+    if (!h1) return null;
+    for (let node = h1.parentElement, i = 0; node && i < 6; node = node.parentElement, i++) {
+        const yearSpan = [...node.querySelectorAll("span")].find(
+            (s) => s.children.length === 0 && /^(19|20)\d{2}$/.test(s.textContent.trim())
+        );
+        if (yearSpan) return { row: yearSpan.parentElement, year: yearSpan.textContent.trim() };
+    }
+    return null;
+}
+
 function processDetailPage() {
     // 1. If badge exists, we are good.
     if (document.querySelector(".imdb-badge-detail")) {
@@ -14,7 +30,7 @@ function processDetailPage() {
     }
 
     let movieTitle = null;
-    let isTvShow = window.location.href.includes("/tv-shows/");
+    let isTvShow = /\/(tv-shows|series)\//.test(window.location.pathname);
 
     // Strategy 1: TV Show - Document Title (Most reliable for Series Name)
     // Parsing "Watch Safehaven S01:E02..." -> "Safehaven"
@@ -27,9 +43,10 @@ function processDetailPage() {
 
     // Strategy 2: Fallback to existing H1 logic (Movies or if Regex fails)
     if (!movieTitle) {
-        const titleElement = document.querySelector("h1.c1jX9") || document.querySelector("h1");
+        const titleElement = document.querySelector("h1");
         if (titleElement) {
-            movieTitle = titleElement.innerText.trim();
+            // textContent: the h1 is sr-only; strip any badge text we may have appended earlier
+            movieTitle = titleElement.textContent.replace(/⭐.*$/, "").trim();
         }
     }
 
@@ -44,13 +61,10 @@ function processDetailPage() {
     // which don't match the Series start year (e.g. 2024), causing OMDb to fail.
     let releaseYear = null;
     if (!isTvShow) {
-        const metaContainer = document.querySelector(".web-attributes");
-        if (metaContainer) {
-            const yearMatch = metaContainer.innerText.match(/\b(19|20)\d{2}\b/);
-            if (yearMatch) {
-                releaseYear = yearMatch[0];
-                console.log("Tubi IMDb Rater: Detected Year:", releaseYear);
-            }
+        const meta = findMainMeta();
+        if (meta) {
+            releaseYear = meta.year;
+            console.log("Tubi IMDb Rater: Detected Year:", releaseYear);
         }
     }
 
@@ -107,10 +121,10 @@ function createBadge(rating, imdbID) {
     badge.style.alignItems = "center";
 
     // Target: Meta container (Movies) or H1 (Fallback/TV)
-    const metaContainer = document.querySelector(".web-attributes") || document.querySelector("h1");
-
-    if (metaContainer) {
-        metaContainer.appendChild(badge);
+    const meta = findMainMeta();
+    // Never fall back to the h1: it is sr-only on Tubi, so the badge would be invisible.
+    if (meta) {
+        meta.row.appendChild(badge);
     }
 }
 
